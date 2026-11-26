@@ -1,259 +1,207 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  SafeAreaView,
+} from 'react-native';
+import { COLORS, SIZES } from '../constants/theme';
+import {
+  formatKzPhoneDisplay,
+  normalizeKzPhone,
+  validateEmailStrict,
+  validateKzPhone11,
+  validatePasswordStrict,
+} from '../utils/authValidation';
 
-interface LoginScreenProps {
-  onLogin?: () => void;
-  onSignUp?: () => void;
-  onForgotPassword?: () => void;
-}
-
-export default function LoginScreen({ onLogin, onSignUp, onForgotPassword }: LoginScreenProps): React.JSX.Element {
+export default function LoginScreen({ navigation }: any) {
+  const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [email, setEmail] = useState('');
+  const [phoneDigits, setPhoneDigits] = useState('77');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleLogin = () => {
+    if (mode === 'email') {
+      const emailErr = validateEmailStrict(email);
+      if (emailErr) {
+        setErrorMsg(emailErr);
+        return;
+      }
+    } else {
+      const phoneErr = validateKzPhone11(phoneDigits);
+      if (phoneErr) {
+        setErrorMsg(phoneErr);
+        return;
+      }
+    }
+
+    const passErr = validatePasswordStrict(password);
+    if (passErr) {
+      setErrorMsg(passErr);
+      return;
+    }
+
+    setErrorMsg(null);
+    navigation?.navigate?.('Verification', {
+      email: mode === 'email' ? email.trim() : undefined,
+      phone: mode === 'phone' ? formatKzPhoneDisplay(phoneDigits) : undefined,
+      purpose: 'login-2fa',
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Верхняя темная часть */}
-      <View style={styles.headerContainer}>
-        <Text style={styles.title}>Log In</Text>
-        <Text style={styles.subtitle}>Please sign in to your existing account</Text>
-      </View>
-
-      {/* Нижняя белая часть */}
-      <ScrollView contentContainerStyle={styles.bodyContainer} showsVerticalScrollIndicator={false}>
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>EMAIL</Text>
-          <TextInput 
-            style={styles.input} 
-            placeholder="example@gmail.com" 
-            placeholderTextColor="#C5C5C5"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-        </View>
-
-        <View style={styles.formGroup}>
-          <Text style={styles.label}>PASSWORD</Text>
-          <View style={styles.passwordContainer}>
-            <TextInput 
-              style={styles.passwordInput} 
-              placeholder="••••••••••••" 
-              placeholderTextColor="#C5C5C5"
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={setPassword}
-            />
-            <TouchableOpacity 
-              style={styles.eyeIconContainer} 
-              onPress={() => setShowPassword(!showPassword)}
-            >
-              <Text style={styles.eyeIconText}>{showPassword ? '👁️' : '👁️‍🗨️'}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Чекбокс и Забыли пароль */}
-        <View style={styles.rowBetween}>
-          <TouchableOpacity style={styles.rememberRow} onPress={() => setRememberMe(!rememberMe)}>
-            <View style={[styles.checkbox, rememberMe && styles.checkboxActive]} />
-            <Text style={styles.rememberText}>Remember me</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={onForgotPassword}>
-            <Text style={styles.forgotText}>Forgot Password</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Кнопка Log In */}
-        <TouchableOpacity style={styles.loginButton} onPress={onLogin}>
-          <Text style={styles.loginButtonText}>LOG IN</Text>
+      <View style={styles.content}>
+        <TouchableOpacity onPress={() => navigation?.navigate?.('Home')}>
+          <Text style={styles.backText}>← В меню FooDe</Text>
         </TouchableOpacity>
 
-        {/* Ссылка на Sign Up */}
-        <View style={styles.signUpRow}>
-          <Text style={styles.noAccountText}>Don’t have an account? </Text>
-          <TouchableOpacity onPress={onSignUp}>
-            <Text style={styles.signUpLinkText}>SIGN UP</Text>
+        <Text style={styles.title}>Вход в аккаунт</Text>
+        <Text style={styles.subtitle}>Двухфакторная защита активна для всех входов</Text>
+
+        <View style={styles.switchRow}>
+          <TouchableOpacity
+            style={[styles.switchBtn, mode === 'email' && styles.switchBtnActive]}
+            onPress={() => {
+              setMode('email');
+              setErrorMsg(null);
+            }}
+          >
+            <Text style={[styles.switchText, mode === 'email' && styles.switchTextActive]}>
+              По почте
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.switchBtn, mode === 'phone' && styles.switchBtnActive]}
+            onPress={() => {
+              setMode('phone');
+              setErrorMsg(null);
+            }}
+          >
+            <Text style={[styles.switchText, mode === 'phone' && styles.switchTextActive]}>
+              По номеру КЗ (11 цифр)
+            </Text>
           </TouchableOpacity>
         </View>
 
-        {/* Разделитель Or */}
-        <Text style={styles.orText}>Or</Text>
+        {errorMsg && (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>⚠️ {errorMsg}</Text>
+          </View>
+        )}
 
-        {/* Соцсети */}
-        <View style={styles.socialRow}>
-          <TouchableOpacity style={[styles.socialButton, { backgroundColor: '#3b5998' }]}>
-            <Text style={styles.socialIconText}>f</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.socialButton, { backgroundColor: '#1da1f2' }]}>
-            <Text style={styles.socialIconText}>t</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.socialButton, { backgroundColor: '#000000' }]}>
-            <Text style={styles.socialIconText}></Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        {mode === 'email' ? (
+          <>
+            <Text style={styles.label}>Электронная почта</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="name@example.com"
+              placeholderTextColor={COLORS.textSecondary}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
+          </>
+        ) : (
+          <>
+            <Text style={styles.label}>Номер телефона РК (77XXXXXXXXX)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="+7 (777) 123-45-67"
+              placeholderTextColor={COLORS.textSecondary}
+              keyboardType="phone-pad"
+              value={formatKzPhoneDisplay(phoneDigits)}
+              onChangeText={(t) => setPhoneDigits(normalizeKzPhone(t) || '77')}
+            />
+          </>
+        )}
+
+        <Text style={styles.label}>Пароль</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Введите пароль"
+          placeholderTextColor={COLORS.textSecondary}
+          secureTextEntry
+          autoCapitalize="none"
+          value={password}
+          onChangeText={setPassword}
+        />
+
+        <TouchableOpacity
+          style={styles.forgotBtn}
+          onPress={() => navigation?.navigate?.('ForgotPassword')}
+        >
+          <Text style={styles.forgotText}>Забыли пароль?</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.primaryBtn} onPress={handleLogin}>
+          <Text style={styles.primaryBtnText}>Войти и пройти 2FA</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.linkBtn}
+          onPress={() => navigation?.navigate?.('SignUp')}
+        >
+          <Text style={styles.linkText}>Нет аккаунта? Зарегистрироваться</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: { flex: 1, backgroundColor: COLORS.background },
+  content: { flex: 1, padding: SIZES.padding, justifyContent: 'center' },
+  backText: { color: COLORS.primary, fontSize: 14, fontWeight: '600', marginBottom: 14 },
+  title: { color: COLORS.textPrimary, fontSize: 26, fontWeight: 'bold' },
+  subtitle: { color: COLORS.textSecondary, fontSize: 13, marginTop: 4, marginBottom: 18 },
+  switchRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  switchBtn: {
     flex: 1,
-    backgroundColor: '#1E222B',
+    backgroundColor: COLORS.surface,
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  headerContainer: {
-    paddingHorizontal: 24,
-    paddingTop: 30,
-    paddingBottom: 24,
+  switchBtnActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  switchText: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
+  switchTextActive: { color: '#000000', fontWeight: 'bold' },
+  errorBox: {
+    backgroundColor: '#2B1414',
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#9095A0',
-  },
-  bodyContainer: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingHorizontal: 24,
-    paddingTop: 30,
-    paddingBottom: 40,
-    flexGrow: 1,
-  },
-  formGroup: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 12,
-    color: '#9095A0',
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
+  errorText: { color: '#FF8A80', fontSize: 13, fontWeight: '600' },
+  label: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '600', marginBottom: 6, marginTop: 8 },
   input: {
-    height: 52,
-    backgroundColor: '#F7F7F7',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: '#2D3142',
+    backgroundColor: COLORS.surface,
+    borderRadius: SIZES.radius,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    color: COLORS.textPrimary,
+    fontSize: 14,
     borderWidth: 1,
-    borderColor: '#EFEFEF',
+    borderColor: COLORS.border,
   },
-  passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F7F7F7',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#EFEFEF',
-  },
-  passwordInput: {
-    flex: 1,
-    height: 52,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: '#2D3142',
-  },
-  eyeIconContainer: {
-    paddingHorizontal: 16,
-    justifyContent: 'center',
+  forgotBtn: { alignSelf: 'flex-end', marginTop: 10, marginBottom: 16 },
+  forgotText: { color: COLORS.primary, fontSize: 13, fontWeight: '600' },
+  primaryBtn: {
+    backgroundColor: COLORS.primary,
+    paddingVertical: 15,
+    borderRadius: SIZES.radius,
     alignItems: 'center',
   },
-  eyeIconText: {
-    fontSize: 16,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginVertical: 12,
-  },
-  rememberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: '#C5C5C5',
-    marginRight: 8,
-  },
-  checkboxActive: {
-    backgroundColor: '#E55B3C',
-    borderColor: '#E55B3C',
-  },
-  rememberText: {
-    fontSize: 13,
-    color: '#9095A0',
-  },
-  forgotText: {
-    fontSize: 13,
-    color: '#E55B3C',
-    fontWeight: '600',
-  },
-  loginButton: {
-    width: '100%',
-    height: 54,
-    backgroundColor: '#E55B3C',
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-    marginBottom: 20,
-  },
-  loginButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-  },
-  signUpRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  noAccountText: {
-    fontSize: 14,
-    color: '#9095A0',
-  },
-  signUpLinkText: {
-    fontSize: 14,
-    color: '#E55B3C',
-    fontWeight: 'bold',
-  },
-  orText: {
-    textAlign: 'center',
-    color: '#9095A0',
-    fontSize: 14,
-    marginBottom: 16,
-  },
-  socialRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  socialButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 8,
-  },
-  socialIconText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
+  primaryBtnText: { color: '#000000', fontSize: 15, fontWeight: 'bold' },
+  linkBtn: { marginTop: 16, alignItems: 'center' },
+  linkText: { color: COLORS.textSecondary, fontSize: 13 },
 });

@@ -56,7 +56,7 @@ package.json — жоба тәуелділіктері
 
 Орнату және іске қосу
 
-Репозиторийді клондаңыз: git clone https://github.com/<ваш-аккаунт>/FooDe.git және қалтаға өтіңіз: cd FooDe
+Репозиторийді клондаңыз: git clone https://github.com/Donchik008/FooDe.git және қалтаға өтіңіз: cd FooDe
 
 Тәуелділіктерді орнатыңыз: npm install
 

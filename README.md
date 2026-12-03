@@ -1,43 +1,74 @@
-# Courier - Food Delivery Mobile App
+FooDe — тамақ жеткізуге арналған бейімделген қосымша
 
-A mobile application for food delivery built with React Native, Expo, and TypeScript.
+FooDe — React Native және Expo (TypeScript) негізінде әзірленген Алматыдағы кафеден тамақ тапсырыс беру және жеткізу қосымшасы (шығу нүктесі: Абай даңғылы, 100). Қосымша Android, iOS құрылғыларында, планшеттерде және Web-нұсқада жұмыс істейді.
 
-## Features
+Негізгі мүмкіндіктер
 
-The project includes 14 screens:
-- Splash Screen
-- Onboarding (3 slides)
-- Login / Sign Up / Forgot Password / Verification
-- Location Access
-- Home, Search, Category, Restaurant Details, and Dish Details
+Адаптивтілік (useResponsive): смартфондарға (1 баған), планшеттерге және компьютерлерге арналған шегіністерді, контейнерлердің ең үлкен енін және карточкалар торын автоматты түрде бейімдеу.
 
-## Tech Stack
+Онбординг және авторизация: сәлемдесу экрандары (SplashScreen, OnboardingScreen), тіркелу, кіру, құпиясөзді қалпына келтіру және кодты растау (LoginScreen, SignUpScreen, VerificationScreen, ForgotPasswordScreen) өрістерді тексерумен бірге (authValidation.ts).
 
-- React Native / Expo
-- TypeScript
-- React Native StyleSheet
+Мәзір, санаттар және іздеу: 11 санат және 60-тан астам бірегей тағам, порция өлшемін таңдау және толық сипаттама карточкасы (HomeScreen, CategoryScreen, DishDetailsScreen). Барлық санаттар бойынша регистрді есепке алмай ішкі жол арқылы іздеу және іздеу жолағын жылдам тазалау батырмасы (SearchScreen).
 
-## Installation
+Себет және промокодтар жүйесі (CartContext + CartScreen): тапсырыс құрамын орталықтандырылған басқару (addToCart, updateQuantity, clearCart). Промокодтарды қолмен енгізу, жеңілдікті және қорытынды соманы қайта есептеу: APPSTORM — 50% жеңілдік, FOODE — 25% жеңілдік, NEWCART — 20% жеңілдік.
 
-1. Clone the repository:
-```bash
-git clone [https://github.com/Donchik008/Courier.git](https://github.com/Donchik008/Courier.git)
-cd Courier
+Картада мекенжайды таңдау және жол бойынша маршрут құру (LocationScreen): нүктені басу немесе маркерді жылжыту арқылы таңдауға болатын OpenStreetMap (Leaflet) интерактивті картасы, сондай-ақ Алматы бойынша жылдам нүктелер. Nominatim арқылы кері геокодтау (көше мен үй нөмірін автоматты анықтау). Навигаторлар дұрыс жұмыс істеуі үшін мекенжайды (cleanAddressForMap) кіреберіс, пәтер, қабат және домофон белгілерінен автоматты тазарту. OSRM API арқылы нақты көлік жолдарымен маршрут салу, қашықтықты және көлікпен жүру уақытын есептеу (желі болмаған жағдайда гаверсинус формуласы бойынша қосалқы есептеу).
 
-    Install dependencies:
+Курьерді онлайн бақылау және ETA есептеу (OrderTrackingScreen): келу уақытын есептеу формуласы: жалпы уақыт = 30 мин (дайындау) + 10 мин (курьер қоры) + жолға кететін уақыт. Курьердің қайталанбайтын бір реттік қозғалыс симуляциясы жол координаттары бойынша (pathCoords). Экранның жоғарғы бөлігінде тестілеу жылдамдығын ауыстыру (60x / 1x). Маршрутты Google Maps арқылы ашу батырмасы (origin -> destination). Курьер мекенжайға жеткенде пайда болатын «Тапсырысты алдым» растау батырмасы.
 
-Bash
+Технологиялық стек
 
-npm install
+Фреймворк: React Native, Expo, TypeScript
 
-    Run the project:
+Навигация: React Navigation (Stack / Tabs)
 
-Bash
+Күйді басқару: React Context API (CartContext)
 
-npx expo start
+Карталар және геосервистер: Leaflet (OpenStreetMap), Nominatim Reverse Geocoding, OSRM Routing API
 
-Author
+Адаптивтілік: useWindowDimensions + useResponsive хугі
 
-Donov Yermurat (Donchik008)
-Beysenov Ilyas (ilyasbeysenov)
-Tursynbai Ardak (ardakaliev3-cell)
+Жоба құрылымы
+
+src/constants/ — түстер палитрасы, өлшемдер, мәзір деректері
+
+src/context/ — CartContext (себеттің ортақ күйі)
+
+src/screens/HomeScreen.tsx — басты экран, санаттар, іздеу, себет панелі
+
+src/screens/CategoryScreen.tsx — таңдалған санаттағы тағамдар
+
+src/screens/SearchScreen.tsx — барлық тағамдар арасынан ішкі жол бойынша іздеу
+
+src/screens/DishDetailsScreen.tsx — өлшем таңдауы бар тағам карточкасы
+
+src/screens/CartScreen.tsx — себет, жеткізу мекенжайы, промокодтар, төлем
+
+src/screens/LocationScreen.tsx — Leaflet картасы, геокодтау және OSRM маршруты
+
+src/screens/OrderTrackingScreen.tsx — жол бойымен курьерді бақылау, ETA таймері, «Тапсырысты алдым»
+
+src/utils/ — responsive.ts, authValidation.ts және көмекші функциялар
+
+App.tsx — кіру нүктесі және навигацияны баптау
+
+package.json — жоба тәуелділіктері
+
+Орнату және іске қосу
+
+Репозиторийді клондаңыз: git clone https://github.com/<ваш-аккаунт>/FooDe.git және қалтаға өтіңіз: cd FooDe
+
+Тәуелділіктерді орнатыңыз: npm install
+
+Expo әзірлеу серверін іске қосыңыз: npx expo start
+
+Ашу тәсілдері:
+
+Телефонда (Expo Go): терминалдағы QR-кодты сканерлеңіз (ДК мен телефон бір Wi-Fi желісінде болуы керек; желі шектеулері болса npx expo start --tunnel қолданыңыз).
+
+Браузерде (Web): терминалда w пернесін басыңыз.
+
+Android эмуляторында: Android Studio жүйесінде виртуалды құрылғыны іске қосып, терминалда a пернесін басыңыз.
+
+iOS симуляторында (macOS): терминалда i пернесін басыңыз.
+
